@@ -156,3 +156,210 @@ function tambahMenu(): void {
         console.log('Data belum dapat disimpan. Periksa kembali nama, harga, dan stok menu.');
     }
 }
+
+// Menjalankan kembali proses transaksi UTS yang sudah ada sebagai fitur lama.
+// Pilihan menu transaksi ini masih mengikuti tiga menu statis dari versi UTS.
+function jalankanTransaksiUTS(): void {
+    console.log('\n=== SISTEM KASIR KANTIN KAMPUS ===');
+    console.log('Kategori Pembeli:\n1. Mahasiswa\n2. Dosen\n3. Umum');
+
+    // Mengambil kategori pembeli dan memeriksa pilihan yang dimasukkan.
+    const katInput: number = Number(readlineSync.question('Pilih Kategori Pembeli (1-3): '));
+    if (!Number.isInteger(katInput) || katInput < 1 || katInput > 3) {
+        console.log('Pilihan kategori tidak valid. Kembali ke menu utama.');
+        return;
+    }
+
+    // Menampilkan daftar transaksi UTS yang masih menggunakan menu statis.
+    console.log('\nMenu Kantin:');
+    console.log('1. Nasi Goreng (Rp 15.000)');
+    console.log('2. Ayam Geprek (Rp 12.000)');
+    console.log('3. Es Teh Set (Rp 10.000)');
+
+    // Mengambil pilihan menu dan jumlah porsi.
+    const menuInput: number = Number(readlineSync.question('Pilih Kode Menu (1-3): '));
+    const jumlah: number = Number(readlineSync.question('Masukkan Jumlah Porsi: '));
+
+    // Memastikan jumlah porsi berupa bilangan bulat positif.
+    if (!Number.isInteger(jumlah) || jumlah <= 0) {
+        console.log('Jumlah porsi harus berupa bilangan bulat lebih dari 0. Kembali ke menu utama.');
+        return;
+    }
+
+    // Menentukan nama dan harga menu berdasarkan kode yang dipilih.
+    let namaMenu: string = '';
+    let hargaSatuan: number = 0;
+
+    switch (menuInput) {
+        case 1:
+            namaMenu = 'Nasi Goreng';
+            hargaSatuan = 15000;
+            break;
+        case 2:
+            namaMenu = 'Ayam Geprek';
+            hargaSatuan = 12000;
+            break;
+        case 3:
+            namaMenu = 'Es Teh Set';
+            hargaSatuan = 10000;
+            break;
+        default:
+            console.log('Kode menu tidak tersedia. Kembali ke menu utama.');
+            return;
+    }
+
+    // Menghitung subtotal dan menyiapkan variabel diskon serta status member.
+    const subtotal: number = hargaSatuan * jumlah;
+    let diskonPersen: number = 0;
+    let isMember: boolean = false;
+
+    // Menentukan diskon mahasiswa dengan nested if tiga tingkat.
+    if (katInput === 1) {
+        if (subtotal > 50000) {
+            if (jumlah >= 3) {
+                diskonPersen = 0.20;
+            } else {
+                diskonPersen = 0.15;
+            }
+        } else {
+            diskonPersen = 0.05;
+        }
+    } else if (katInput === 2) {
+        // Mengambil jawaban kepemilikan kartu member dosen.
+        const jawabanMember: string = readlineSync.question('Apakah memiliki Kartu Member Dosen? (y/n): ').trim().toLowerCase();
+
+        // Memastikan jawaban hanya berupa y atau n.
+        if (jawabanMember !== 'y' && jawabanMember !== 'n') {
+            console.log('Jawaban member tidak valid. Kembali ke menu utama.');
+            return;
+        }
+
+        // Mengubah jawaban pengguna menjadi nilai boolean.
+        isMember = jawabanMember === 'y';
+
+        // Menentukan diskon sesuai status member dosen.
+        if (isMember) {
+            diskonPersen = 0.20;
+        } else {
+            diskonPersen = 0.10;
+        }
+    } else {
+        // Menentukan diskon pembeli umum berdasarkan subtotal dan jumlah pembelian.
+        if (subtotal > 100000 && jumlah >= 5) {
+            diskonPersen = 0.05;
+        } else {
+            diskonPersen = 0;
+        }
+    }
+
+    // Menghitung nominal diskon dan total transaksi setelah diskon.
+    const nominalDiskon: number = subtotal * diskonPersen;
+    const totalSetelahDiskon: number = subtotal - nominalDiskon;
+
+    // Menampilkan pilihan metode pembayaran dari program UTS.
+    console.log('\nMetode Pembayaran:');
+    console.log('1. Tunai');
+    console.log('2. QRIS');
+    console.log('3. Transfer Bank');
+
+    // Mengambil metode pembayaran dan menyiapkan biaya administrasi.
+    const metodeInput: number = Number(readlineSync.question('Pilih Metode Pembayaran (1-3): '));
+    let biayaAdmin: number = 0;
+    let namaMetode: string = '';
+
+    // Menentukan metode pembayaran dan biaya administrasinya.
+    switch (metodeInput) {
+        case 1:
+            namaMetode = 'Tunai';
+            biayaAdmin = 0;
+            break;
+        case 2:
+            namaMetode = 'QRIS';
+            biayaAdmin = 1000;
+            break;
+        case 3:
+            namaMetode = 'Transfer Bank';
+            biayaAdmin = 2000;
+            break;
+        default:
+            console.log('Metode pembayaran tidak valid. Kembali ke menu utama.');
+            return;
+    }
+
+    // Menghitung total pembayaran dengan operator compound penjumlahan.
+    let totalBayar: number = totalSetelahDiskon;
+    totalBayar += biayaAdmin;
+
+    // Menampilkan rincian nota transaksi.
+    console.log('\n==================================');
+    console.log('         NOTA KASIR KANTIN        ');
+    console.log('==================================');
+    console.log(`Pesanan          : ${namaMenu} x${jumlah}`);
+    console.log(`Subtotal         : Rp ${subtotal.toLocaleString('id-ID')}`);
+    console.log(`Diskon (${diskonPersen * 100}%)   : -Rp ${nominalDiskon.toLocaleString('id-ID')}`);
+    console.log(`Metode Pembayaran: ${namaMetode}`);
+    console.log(`Biaya Admin      : Rp ${biayaAdmin.toLocaleString('id-ID')}`);
+    console.log('----------------------------------');
+    console.log(`TOTAL BAYAR      : Rp ${totalBayar.toLocaleString('id-ID')}`);
+    console.log('==================================');
+
+    // Memproses pembayaran sesuai metode yang dipilih.
+    if (metodeInput === 1) {
+        // Mengambil nominal uang dan memeriksa kecukupannya.
+        const uangBayar: number = Number(readlineSync.question('Masukkan Uang Tunai: '));
+        if (!Number.isFinite(uangBayar) || uangBayar < totalBayar) {
+            console.log('Pembayaran gagal: nominal uang tidak valid atau kurang. Kembali ke menu utama.');
+            return;
+        } else {
+            // Menghitung kembalian jika uang tunai mencukupi.
+            const kembalian: number = uangBayar - totalBayar;
+            console.log(`Kembalian        : Rp ${kembalian.toLocaleString('id-ID')}`);
+            console.log('Status           : Pembayaran tunai berhasil.');
+        }
+    } else if (metodeInput === 2) {
+        // Menampilkan status pembayaran QRIS sebagai simulasi.
+        console.log('Status           : Pembayaran QRIS berhasil.');
+    } else {
+        // Menampilkan status transfer bank sebagai simulasi.
+        console.log('Status           : Transfer bank berhasil.');
+    }
+
+    // Menampilkan pesan penutup setelah transaksi UTS selesai.
+    console.log('==================================');
+    console.log('Terima kasih telah berbelanja.');
+}
+
+// Menampilkan menu utama dan menangani pilihan pengguna secara berulang.
+function main(): void {
+    let programBerjalan: boolean = true;
+
+    while (programBerjalan) {
+        console.log('\n==================================');
+        console.log('       APLIKASI KASIR KANTIN      ');
+        console.log('==================================');
+        console.log('1. Tambah Menu (Create)');
+        console.log('2. Transaksi Kasir');
+        console.log('3. Keluar');
+
+        // Mengambil pilihan menu utama.
+        const pilihan: number = Number(readlineSync.question('Pilih menu (1-3): '));
+
+        // Memeriksa pilihan menu. Operator logika dan perbandingan dipakai untuk validasi.
+        if (!Number.isInteger(pilihan) || pilihan < 1 || pilihan > 3) {
+            console.log('Pilihan tidak valid. Masukkan angka 1, 2, atau 3.');
+        } else if (pilihan === 1) {
+            // Menjalankan satu-satunya fitur UAS baru pada Progress 3.
+            tambahMenu();
+        } else if (pilihan === 2) {
+            // Mempertahankan alur transaksi dari program UTS.
+            jalankanTransaksiUTS();
+        } else if (pilihan === 3) {
+            // Menghentikan pengulangan jika pengguna memilih keluar.
+            programBerjalan = false;
+            console.log('Program selesai. Terima kasih.');
+        }
+    }
+}
+
+// Menjalankan aplikasi dari fungsi utama.
+main();
