@@ -1,119 +1,161 @@
-import * as readline from 'readline';
+import * as readlineSync from 'readline-sync';
 
-const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout
-});
+// Menampilkan judul dan pilihan kategori pembeli.
+console.log("=== SISTEM KASIR KANTIN KAMPUS ===");
+console.log("Kategori Pembeli:\n1. Mahasiswa\n2. Dosen\n3. Umum");
 
-
-function askQuestion(query: string): Promise<string> {
-    return new Promise((resolve) => rl.question(query, resolve));
+// Mengambil dan memvalidasi kategori pembeli.
+const katInput: number = Number(readlineSync.question("Pilih Kategori Pembeli (1-3): "));
+if (!Number.isInteger(katInput) || katInput < 1 || katInput > 3) {
+    console.log("Pilihan kategori tidak valid. Program dihentikan.");
+    process.exit(1);
 }
 
-async function main() {
-    console.log("=== SISTEM KASIR KANTIN KAMPUS ===");
-    console.log("Kategori Pembeli:\n1. Mahasiswa\n2. Dosen\n3. Umum");
-    const katInput = parseInt(await askQuestion("Pilih Kategori Pembeli (1-3): "));
+// Menampilkan pilihan menu makanan dan minuman.
+console.log("\nMenu Kantin:");
+console.log("1. Nasi Goreng (Rp 15.000)");
+console.log("2. Ayam Geprek (Rp 12.000)");
+console.log("3. Es Teh Set (Rp 10.000)");
 
-    console.log("\nMenu Makanan:\n1. Nasi Goreng (Rp 15.000)\n2. Ayam Geprek (Rp 12.000)\n3. Es Teh Set (Rp 10.000)");
-    const menuInput = parseInt(await askQuestion("Pilih Kode Menu (1-3): "));
-    const jumlah = parseInt(await askQuestion("Masukkan Jumlah Porsi: "));
+// Mengambil pilihan menu dan jumlah pembelian dari pengguna.
+const menuInput: number = Number(readlineSync.question("Pilih Kode Menu (1-3): "));
+const jumlah: number = Number(readlineSync.question("Masukkan Jumlah Porsi: "));
 
-    let namaMenu = "";
-    let hargaSatuan = 0;
+// Memastikan jumlah pembelian merupakan bilangan bulat positif.
+if (!Number.isInteger(jumlah) || jumlah <= 0) {
+    console.log("Jumlah porsi harus berupa bilangan bulat lebih dari 0. Program dihentikan.");
+    process.exit(1);
+}
 
-    // Operator Switch-Case untuk Penentuan Menu
-    switch (menuInput) {
-        case 1:
-            namaMenu = "Nasi Goreng";
-            hargaSatuan = 15000;
-            break;
-        case 2:
-            namaMenu = "Ayam Geprek";
-            hargaSatuan = 12000;
-            break;
-        case 3:
-            namaMenu = "Es Teh Set";
-            hargaSatuan = 10000;
-            break;
-        default:
-            namaMenu = "Menu Paket Hemat";
-            hargaSatuan = 10000;
-            break;
-    }
+// Menyiapkan variabel untuk menyimpan nama dan harga menu yang dipilih.
+let namaMenu: string = "";
+let hargaSatuan: number = 0;
 
-    // Ekspresi & Operator Aritmatika
-    const subtotal = hargaSatuan * jumlah;
-    let diskonPersen = 0;
+// Menentukan menu berdasarkan kode yang dimasukkan pengguna.
+switch (menuInput) {
+    case 1:
+        namaMenu = "Nasi Goreng";
+        hargaSatuan = 15000;
+        break;
+    case 2:
+        namaMenu = "Ayam Geprek";
+        hargaSatuan = 12000;
+        break;
+    case 3:
+        namaMenu = "Es Teh Set";
+        hargaSatuan = 10000;
+        break;
+    default:
+        console.log("Kode menu tidak tersedia. Program dihentikan.");
+        process.exit(1);
+}
 
-    // Nested IF (Pemeriksaan Berlapis) Berdasarkan NIM
-    if (katInput === 1) { // Mahasiswa
-        if (subtotal > 50000) {
-            diskonPersen = 0.15; // 15%
+// Menghitung subtotal berdasarkan harga satuan dan jumlah porsi.
+const subtotal: number = hargaSatuan * jumlah;
+let diskonPersen: number = 0;
+let isMember: boolean = false;
+
+// Menentukan diskon berdasarkan kategori pembeli dengan percabangan bertingkat.
+if (katInput === 1) { // Kategori mahasiswa.
+    if (subtotal > 50000) { // Memeriksa apakah subtotal melewati Rp50.000.
+        if (jumlah >= 3) { // Nested tingkat ketiga: memeriksa jumlah porsi.
+            diskonPersen = 0.20;
         } else {
-            diskonPersen = 0.05; // 5%
-        }
-    } else if (katInput === 2) { // Dosen
-        const isMember = await askQuestion("Apakah memiliki Kartu Member Dosen? (y/n): ");
-        if (isMember.toLowerCase() === 'y') {
-            diskonPersen = 0.20; // 20%
-        } else {
-            diskonPersen = 0.10; // 10%
-        }
-    } else { // Umum
-        if (subtotal > 100000) {
-            diskonPersen = 0.05; // 5%
-        } else {
-            diskonPersen = 0.0;
-        }
-    }
-
-    const nominalDiskon = subtotal * diskonPersen;
-    const totalSetelahDiskon = subtotal - nominalDiskon;
-
-    console.log("\nMetode Pembayaran:\n1. Tunai\n2. QRIS");
-    const metodeInput = parseInt(await askQuestion("Pilih Metode Pembayaran (1-2): "));
-
-    let biayaAdmin = 0;
-    // Switch-Case Metode Pembayaran
-    switch (metodeInput) {
-        case 1:
-            biayaAdmin = 0;
-            break;
-        case 2:
-            biayaAdmin = 1000; // Biaya layanan QRIS
-            break;
-        default:
-            biayaAdmin = 0;
-            break;
-    }
-
-    const totalBayar = totalSetelahDiskon + biayaAdmin;
-
-    // Output Nota
-    console.log("\n==================================");
-    console.log("         NOTA KASIR KANTIN        ");
-    console.log("==================================");
-    console.log(`Pesanan          : ${namaMenu} x${jumlah}`);
-    console.log(`Subtotal         : Rp ${subtotal.toLocaleString('id-ID')}`);
-    console.log(`Diskon (${diskonPersen * 100}%)   : -Rp ${nominalDiskon.toLocaleString('id-ID')}`);
-    console.log(`Biaya Admin      : Rp ${biayaAdmin.toLocaleString('id-ID')}`);
-    console.log("----------------------------------");
-    console.log(`TOTAL BAYAR      : Rp ${totalBayar.toLocaleString('id-ID')}`);
-    console.log("==================================");
-
-    if (metodeInput === 1) {
-        const uangBayar = parseFloat(await askQuestion("Masukkan Uang Tunai: "));
-        if (uangBayar >= totalBayar) {
-            console.log(`Kembalian        : Rp ${(uangBayar - totalBayar).toLocaleString('id-ID')}`);
-        } else {
-            console.log("Peringatan       : Uang tunai kurang!");
+            diskonPersen = 0.15;
         }
     } else {
-        console.log("Status           : Pembayaran QRIS Berhasil.");
+        diskonPersen = 0.05;
     }
+} else if (katInput === 2) { // Kategori dosen.
+    // Memeriksa kepemilikan kartu member dosen.
+    const jawabanMember: string = readlineSync.question("Apakah memiliki Kartu Member Dosen? (y/n): ");
+    isMember = jawabanMember.toLowerCase() === "y";
 
-    rl.close();
+    if (isMember) {
+        diskonPersen = 0.20;
+    } else {
+        diskonPersen = 0.10;
+    }
+} else { // Kategori pembeli umum.
+    if (subtotal > 100000) {
+        diskonPersen = 0.05;
+    } else {
+        diskonPersen = 0;
+    }
 }
 
-main();
+// Menghitung nominal diskon dan total setelah diskon.
+const nominalDiskon: number = subtotal * diskonPersen;
+const totalSetelahDiskon: number = subtotal - nominalDiskon;
+
+// Menampilkan pilihan metode pembayaran.
+console.log("\nMetode Pembayaran:");
+console.log("1. Tunai");
+console.log("2. QRIS (simulasi)");
+console.log("3. Transfer Bank (simulasi)");
+
+// Mengambil pilihan metode pembayaran.
+const metodeInput: number = Number(readlineSync.question("Pilih Metode Pembayaran (1-3): "));
+let biayaAdmin: number = 0;
+let namaMetode: string = "";
+
+// Menentukan biaya administrasi dan metode pembayaran yang dipilih.
+switch (metodeInput) {
+    case 1:
+        namaMetode = "Tunai";
+        biayaAdmin = 0;
+        break;
+    case 2:
+        namaMetode = "QRIS (simulasi)";
+        biayaAdmin = 1000;
+        break;
+    case 3:
+        namaMetode = "Transfer Bank (simulasi)";
+        biayaAdmin = 2000;
+        break;
+    default:
+        console.log("Metode pembayaran tidak valid. Program dihentikan.");
+        process.exit(1);
+}
+
+// Menghitung total pembayaran menggunakan operator compound.
+let totalBayar: number = totalSetelahDiskon;
+totalBayar += biayaAdmin;
+
+// Menampilkan nota transaksi sebelum proses pembayaran.
+console.log("\n==================================");
+console.log("         NOTA KASIR KANTIN        ");
+console.log("==================================");
+console.log(`Pesanan          : ${namaMenu} x${jumlah}`);
+console.log(`Subtotal         : Rp ${subtotal.toLocaleString("id-ID")}`);
+console.log(`Diskon (${diskonPersen * 100}%)   : -Rp ${nominalDiskon.toLocaleString("id-ID")}`);
+console.log(`Metode Pembayaran: ${namaMetode}`);
+console.log(`Biaya Admin      : Rp ${biayaAdmin.toLocaleString("id-ID")}`);
+console.log("----------------------------------");
+console.log(`TOTAL BAYAR      : Rp ${totalBayar.toLocaleString("id-ID")}`);
+console.log("==================================");
+
+// Memproses pembayaran sesuai metode yang telah dipilih.
+if (metodeInput === 1) {
+    const uangBayar: number = Number(readlineSync.question("Masukkan Uang Tunai: "));
+
+    // Memastikan uang yang dibayarkan berupa angka yang valid dan mencukupi.
+    if (!Number.isFinite(uangBayar) || uangBayar < totalBayar) {
+        console.log("Pembayaran gagal: nominal uang tidak valid atau kurang dari total pembayaran.");
+        process.exit(1);
+    } else {
+        const kembalian: number = uangBayar - totalBayar;
+        console.log(`Kembalian        : Rp ${kembalian.toLocaleString("id-ID")}`);
+        console.log("Status           : Pembayaran tunai berhasil.");
+    }
+} else if (metodeInput === 2) {
+    // Menampilkan status simulasi pembayaran QRIS.
+    console.log("Status           : Pembayaran QRIS (simulasi) berhasil.");
+} else {
+    // Menampilkan status simulasi transfer bank.
+    console.log("Status           : Transfer bank (simulasi) berhasil.");
+}
+
+// Menampilkan penutup transaksi.
+console.log("==================================");
+console.log("Terima kasih telah berbelanja.");
