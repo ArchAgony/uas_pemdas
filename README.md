@@ -122,9 +122,9 @@ Isi tabel berikut sesuai identitas dan kontribusi masing-masing anggota. Tambahk
 
 | Nama | NIM | Akun GitHub | Bagian yang Dikerjakan | Pull Request |
 |---|---|---|---|---|
-| Nama Anggota 1 | NIM | @username | Contoh: Create dan validasi input | Tautan PR |
-| Nama Anggota 2 | NIM | @username | Isi sesuai pembagian tugas | Tautan PR |
-| Nama Anggota 3 | NIM | @username | Isi sesuai pembagian tugas | Tautan PR |
+| Dava Ari A. | 263140707111064 | @ArchAgony | Search dan Kode Dasar | Tautan PR |
+| Ghilbran Ghazali | 263140707111063 | @ghilbran01-lgtm | Create dan Read | Tautan PR |
+| Mochammad Zandra N. | 263140707111070 | @zdra7983-creator | Update dan Delete | Tautan PR |
 
 ## Alur Kolaborasi Git
 
