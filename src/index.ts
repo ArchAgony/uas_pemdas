@@ -65,6 +65,18 @@ function pilihKategori(nilaiLama?: KategoriMenu): KategoriMenu {
     }
 }
 
+// Memastikan konfirmasi hanya menerima Y atau N, tanpa membedakan kapital.
+function konfirmasi(pesan: string): boolean {
+    while (true) {
+        const jawaban: string = readlineSync.question(pesan).trim().toUpperCase();
+        if (jawaban !== 'Y' && jawaban !== 'N') {
+            console.log('Jawab Y atau N.');
+        } else {
+            return jawaban === 'Y';
+        }
+    }
+}
+
 // Memformat rupiah dan mengembalikan hasil hitung nilai persediaan.
 function rupiah(nilai: number): string {
     return `Rp ${nilai.toLocaleString('id-ID', { maximumFractionDigits: 2 })}`;
@@ -73,11 +85,38 @@ function hitungNilaiPersediaan(harga: number, stok: number): number {
     return harga * stok;
 }
 
+// Menampilkan tabel serta menjumlahkan nilai persediaan melalui for...of.
+function tampilkanMenu(data: Menu[]): void {
+    if (data.length === 0) {
+        console.log('Data menu kosong.');
+        return;
+    }
+    console.table(data.map(menu => ({ ...menu, harga: rupiah(menu.harga) })));
+    let totalNilai: number = 0;
+    for (const menu of data) {
+        totalNilai += hitungNilaiPersediaan(menu.harga, menu.stok);
+    }
+    console.log(`Jumlah data: ${data.length} | Nilai persediaan: ${rupiah(totalNilai)}`);
+}
+
 // Menampilkan seluruh properti satu menu dan nilai stoknya secara rinci.
 function tampilkanDetail(menu: Menu): void {
     console.log(`\nID: ${menu.id}\nNama: ${menu.nama}\nKategori: ${menu.kategori}
 Harga: ${rupiah(menu.harga)}\nStok: ${menu.stok}
 Nilai stok: ${rupiah(hitungNilaiPersediaan(menu.harga, menu.stok))}`);
+}
+
+// Memusatkan pemilihan ID untuk Read, Update, Delete, dan transaksi.
+function cariMenu(): Menu | undefined {
+    if (daftarMenu.length === 0) {
+        console.log('Data menu kosong.');
+        return;
+    }
+    const id: number = inputAngka('ID menu (0 = kembali): ', 0);
+    if (id === 0) return;
+    const menu: Menu | undefined = daftarMenu.find(item => item.id === id);
+    if (!menu) console.log('ID tidak ditemukan.');
+    return menu;
 }
 
 // Memakai formulir yang sama pada Create dan Update; ID tidak diubah saat Update.
@@ -106,6 +145,14 @@ function tambahMenu(): void {
     console.log(`Ditambahkan pada sesi ini: ${jumlahMenuDitambahkan} | Total data: ${daftarMenu.length}`);
 }
 
+// READ: menampilkan semua data, kemudian menawarkan detail berdasarkan ID.
+function bacaMenu(): void {
+    tampilkanMenu(daftarMenu);
+    if (daftarMenu.length === 0) return;
+    const menu: Menu | undefined = cariMenu();
+    if (menu) tampilkanDetail(menu);
+}
+
 // Mengulang menu utama; switch memiliki lebih dari tiga case, break, dan default.
 function main(): void {
     let berjalan: boolean = true;
@@ -115,6 +162,7 @@ function main(): void {
         const pilihan: string = readlineSync.question('Pilih menu (1-7): ').trim();
         switch (pilihan) {
             case '1': tambahMenu(); break;
+            case '2': bacaMenu(); break;
             case '7': berjalan = false; console.log('Program selesai.'); break;
             default: console.log('Pilihan tidak valid. Masukkan angka 1 sampai 7.');
         }
