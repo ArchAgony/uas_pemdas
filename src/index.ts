@@ -1,161 +1,125 @@
+// Menggunakan input terminal sinkron seperti pada program awal.
 import * as readlineSync from 'readline-sync';
 
-// Menampilkan judul dan pilihan kategori pembeli.
-console.log("=== SISTEM KASIR KANTIN KAMPUS ===");
-console.log("Kategori Pembeli:\n1. Mahasiswa\n2. Dosen\n3. Umum");
+// Menentukan tipe data, kategori, dan lima data awal di memori.
+type KategoriMenu = 'Makanan' | 'Minuman' | 'Camilan';
+interface Menu {
+    id: number;
+    nama: string;
+    kategori: KategoriMenu;
+    harga: number;
+    stok: number;
+}
+const kategoriMenu: KategoriMenu[] = ['Makanan', 'Minuman', 'Camilan'];
+const daftarMenu: Menu[] = [
+    { id: 1, nama: 'Nasi Goreng', kategori: 'Makanan', harga: 15000, stok: 15 },
+    { id: 2, nama: 'Ayam Geprek', kategori: 'Makanan', harga: 12000, stok: 20 },
+    { id: 3, nama: 'Es Teh Set', kategori: 'Minuman', harga: 10000, stok: 30 },
+    { id: 4, nama: 'Bakso', kategori: 'Makanan', harga: 18000, stok: 12 },
+    { id: 5, nama: 'Roti Bakar', kategori: 'Camilan', harga: 14000, stok: 10 }
+];
+let jumlahMenuDitambahkan: number = 0;
 
-// Mengambil dan memvalidasi kategori pembeli.
-const katInput: number = Number(readlineSync.question("Pilih Kategori Pembeli (1-3): "));
-if (!Number.isInteger(katInput) || katInput < 1 || katInput > 3) {
-    console.log("Pilihan kategori tidak valid. Program dihentikan.");
-    process.exit(1);
+// Mengulang input teks kosong; pada Update, Enter mempertahankan nilai lama.
+function inputTeks(pesan: string, nilaiLama?: string): string {
+    while (true) {
+        const teks: string = readlineSync.question(pesan).trim();
+        if (teks.length > 0) return teks;
+        if (nilaiLama !== undefined) return nilaiLama;
+        console.log('Input tidak boleh kosong.');
+    }
 }
 
-// Menampilkan pilihan menu makanan dan minuman.
-console.log("\nMenu Kantin:");
-console.log("1. Nasi Goreng (Rp 15.000)");
-console.log("2. Ayam Geprek (Rp 12.000)");
-console.log("3. Es Teh Set (Rp 10.000)");
-
-// Mengambil pilihan menu dan jumlah pembelian dari pengguna.
-const menuInput: number = Number(readlineSync.question("Pilih Kode Menu (1-3): "));
-const jumlah: number = Number(readlineSync.question("Masukkan Jumlah Porsi: "));
-
-// Memastikan jumlah pembelian merupakan bilangan bulat positif.
-if (!Number.isInteger(jumlah) || jumlah <= 0) {
-    console.log("Jumlah porsi harus berupa bilangan bulat lebih dari 0. Program dihentikan.");
-    process.exit(1);
-}
-
-// Menyiapkan variabel untuk menyimpan nama dan harga menu yang dipilih.
-let namaMenu: string = "";
-let hargaSatuan: number = 0;
-
-// Menentukan menu berdasarkan kode yang dimasukkan pengguna.
-switch (menuInput) {
-    case 1:
-        namaMenu = "Nasi Goreng";
-        hargaSatuan = 15000;
-        break;
-    case 2:
-        namaMenu = "Ayam Geprek";
-        hargaSatuan = 12000;
-        break;
-    case 3:
-        namaMenu = "Es Teh Set";
-        hargaSatuan = 10000;
-        break;
-    default:
-        console.log("Kode menu tidak tersedia. Program dihentikan.");
-        process.exit(1);
-}
-
-// Menghitung subtotal berdasarkan harga satuan dan jumlah porsi.
-const subtotal: number = hargaSatuan * jumlah;
-let diskonPersen: number = 0;
-let isMember: boolean = false;
-
-// Menentukan diskon berdasarkan kategori pembeli dengan percabangan bertingkat.
-if (katInput === 1) { // Kategori mahasiswa.
-    if (subtotal > 50000) { // Memeriksa apakah subtotal melewati Rp50.000.
-        if (jumlah >= 3) { // Nested tingkat ketiga: memeriksa jumlah porsi.
-            diskonPersen = 0.20;
+// Memvalidasi bilangan bulat, batas nilai, dan input kosong; % memeriksa pecahan.
+function inputAngka(pesan: string, minimum: number, nilaiLama?: number,
+    maksimum: number = Number.MAX_SAFE_INTEGER): number {
+    while (true) {
+        const teks: string = readlineSync.question(pesan).trim();
+        if (teks === '' && nilaiLama !== undefined) return nilaiLama;
+        const angka: number = Number(teks);
+        if (teks === '' || !Number.isFinite(angka) || angka % 1 !== 0 ||
+            angka < minimum || angka > maksimum) {
+            console.log(`Isi bilangan bulat antara ${minimum} dan ${maksimum}, tanpa pemisah ribuan.`);
         } else {
-            diskonPersen = 0.15;
+            return angka;
         }
-    } else {
-        diskonPersen = 0.05;
-    }
-} else if (katInput === 2) { // Kategori dosen.
-    // Memeriksa kepemilikan kartu member dosen.
-    const jawabanMember: string = readlineSync.question("Apakah memiliki Kartu Member Dosen? (y/n): ");
-    isMember = jawabanMember.toLowerCase() === "y";
-
-    if (isMember) {
-        diskonPersen = 0.20;
-    } else {
-        diskonPersen = 0.10;
-    }
-} else { // Kategori pembeli umum.
-    if (subtotal > 100000) {
-        diskonPersen = 0.05;
-    } else {
-        diskonPersen = 0;
     }
 }
 
-// Menghitung nominal diskon dan total setelah diskon.
-const nominalDiskon: number = subtotal * diskonPersen;
-const totalSetelahDiskon: number = subtotal - nominalDiskon;
-
-// Menampilkan pilihan metode pembayaran.
-console.log("\nMetode Pembayaran:");
-console.log("1. Tunai");
-console.log("2. QRIS (simulasi)");
-console.log("3. Transfer Bank (simulasi)");
-
-// Mengambil pilihan metode pembayaran.
-const metodeInput: number = Number(readlineSync.question("Pilih Metode Pembayaran (1-3): "));
-let biayaAdmin: number = 0;
-let namaMetode: string = "";
-
-// Menentukan biaya administrasi dan metode pembayaran yang dipilih.
-switch (metodeInput) {
-    case 1:
-        namaMetode = "Tunai";
-        biayaAdmin = 0;
-        break;
-    case 2:
-        namaMetode = "QRIS (simulasi)";
-        biayaAdmin = 1000;
-        break;
-    case 3:
-        namaMetode = "Transfer Bank (simulasi)";
-        biayaAdmin = 2000;
-        break;
-    default:
-        console.log("Metode pembayaran tidak valid. Program dihentikan.");
-        process.exit(1);
-}
-
-// Menghitung total pembayaran menggunakan operator compound.
-let totalBayar: number = totalSetelahDiskon;
-totalBayar += biayaAdmin;
-
-// Menampilkan nota transaksi sebelum proses pembayaran.
-console.log("\n==================================");
-console.log("         NOTA KASIR KANTIN        ");
-console.log("==================================");
-console.log(`Pesanan          : ${namaMenu} x${jumlah}`);
-console.log(`Subtotal         : Rp ${subtotal.toLocaleString("id-ID")}`);
-console.log(`Diskon (${diskonPersen * 100}%)   : -Rp ${nominalDiskon.toLocaleString("id-ID")}`);
-console.log(`Metode Pembayaran: ${namaMetode}`);
-console.log(`Biaya Admin      : Rp ${biayaAdmin.toLocaleString("id-ID")}`);
-console.log("----------------------------------");
-console.log(`TOTAL BAYAR      : Rp ${totalBayar.toLocaleString("id-ID")}`);
-console.log("==================================");
-
-// Memproses pembayaran sesuai metode yang telah dipilih.
-if (metodeInput === 1) {
-    const uangBayar: number = Number(readlineSync.question("Masukkan Uang Tunai: "));
-
-    // Memastikan uang yang dibayarkan berupa angka yang valid dan mencukupi.
-    if (!Number.isFinite(uangBayar) || uangBayar < totalBayar) {
-        console.log("Pembayaran gagal: nominal uang tidak valid atau kurang dari total pembayaran.");
-        process.exit(1);
-    } else {
-        const kembalian: number = uangBayar - totalBayar;
-        console.log(`Kembalian        : Rp ${kembalian.toLocaleString("id-ID")}`);
-        console.log("Status           : Pembayaran tunai berhasil.");
+// Menampilkan pilihan kategori dengan for; nilai lama hanya tersedia saat Update.
+function pilihKategori(nilaiLama?: KategoriMenu): KategoriMenu {
+    for (let i: number = 0; i < kategoriMenu.length; i++) {
+        console.log(`${i + 1}. ${kategoriMenu[i]}`);
     }
-} else if (metodeInput === 2) {
-    // Menampilkan status simulasi pembayaran QRIS.
-    console.log("Status           : Pembayaran QRIS (simulasi) berhasil.");
-} else {
-    // Menampilkan status simulasi transfer bank.
-    console.log("Status           : Transfer bank (simulasi) berhasil.");
+    const pilihanLama: number | undefined = nilaiLama === undefined
+        ? undefined : kategoriMenu.indexOf(nilaiLama) + 1;
+
+    // Memeriksa hasil akses array agar aman saat noUncheckedIndexedAccess aktif.
+    while (true) {
+        const pilihan: number = inputAngka('Kategori (1-3): ', 1, pilihanLama, 3);
+        const kategori: KategoriMenu | undefined = kategoriMenu[pilihan - 1];
+        if (kategori !== undefined) {
+            return kategori;
+        }
+        console.log('Kategori tidak tersedia. Silakan pilih kembali.');
+    }
 }
 
-// Menampilkan penutup transaksi.
-console.log("==================================");
-console.log("Terima kasih telah berbelanja.");
+// Memformat rupiah dan mengembalikan hasil hitung nilai persediaan.
+function rupiah(nilai: number): string {
+    return `Rp ${nilai.toLocaleString('id-ID', { maximumFractionDigits: 2 })}`;
+}
+function hitungNilaiPersediaan(harga: number, stok: number): number {
+    return harga * stok;
+}
+
+// Menampilkan seluruh properti satu menu dan nilai stoknya secara rinci.
+function tampilkanDetail(menu: Menu): void {
+    console.log(`\nID: ${menu.id}\nNama: ${menu.nama}\nKategori: ${menu.kategori}
+Harga: ${rupiah(menu.harga)}\nStok: ${menu.stok}
+Nilai stok: ${rupiah(hitungNilaiPersediaan(menu.harga, menu.stok))}`);
+}
+
+// Memakai formulir yang sama pada Create dan Update; ID tidak diubah saat Update.
+function isiDataMenu(id: number, lama?: Menu): Menu {
+    return {
+        id,
+        nama: inputTeks('Nama menu: ', lama?.nama),
+        kategori: pilihKategori(lama?.kategori),
+        harga: inputAngka('Harga (minimal Rp1): ', 1, lama?.harga),
+        stok: inputAngka('Stok (minimal 0): ', 0, lama?.stok)
+    };
+}
+
+// CREATE: menolak ID duplikat, menyimpan data, dan memperbarui penghitung sesi.
+function tambahMenu(): void {
+    let id: number = inputAngka('ID menu baru: ', 1);
+    while (daftarMenu.find(menu => menu.id === id)) {
+        console.log('ID sudah digunakan. Masukkan ID lain.');
+        id = inputAngka('ID menu baru: ', 1);
+    }
+    const menu: Menu = isiDataMenu(id);
+    daftarMenu.push(menu);
+    jumlahMenuDitambahkan += 1;
+    console.log('Data berhasil ditambahkan.');
+    tampilkanDetail(menu);
+    console.log(`Ditambahkan pada sesi ini: ${jumlahMenuDitambahkan} | Total data: ${daftarMenu.length}`);
+}
+
+// Mengulang menu utama; switch memiliki lebih dari tiga case, break, dan default.
+function main(): void {
+    let berjalan: boolean = true;
+    while (berjalan) {
+        console.log('\n=== KASIR KANTIN ===\n1. Tambah (Create)\n2. Lihat (Read)\n3. Ubah (Update)');
+        console.log('4. Hapus (Delete)\n5. Cari (Search)\n6. Transaksi Kasir\n7. Keluar');
+        const pilihan: string = readlineSync.question('Pilih menu (1-7): ').trim();
+        switch (pilihan) {
+            case '1': tambahMenu(); break;
+            case '7': berjalan = false; console.log('Program selesai.'); break;
+            default: console.log('Pilihan tidak valid. Masukkan angka 1 sampai 7.');
+        }
+    }
+}
+
+// Menjalankan aplikasi; data akan kembali ke seed ketika program dibuka ulang.
+main();
