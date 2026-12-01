@@ -164,6 +164,19 @@ function ubahMenu(): void {
     tampilkanDetail(menu);
 }
 
+// DELETE: menampilkan target dan menghapusnya hanya setelah konfirmasi Y.
+function hapusMenu(): void {
+    const menu: Menu | undefined = cariMenu();
+    if (!menu) return;
+    tampilkanDetail(menu);
+    if (konfirmasi('Hapus menu ini? (Y/N): ')) {
+        daftarMenu.splice(daftarMenu.indexOf(menu), 1);
+        console.log('Data berhasil dihapus.');
+    } else {
+        console.log('Penghapusan dibatalkan.');
+    }
+}
+
 // Mengulang menu utama; switch memiliki lebih dari tiga case, break, dan default.
 function main(): void {
     let berjalan: boolean = true;
@@ -175,6 +188,7 @@ function main(): void {
             case '1': tambahMenu(); break;
             case '2': bacaMenu(); break;
             case '3': ubahMenu(); break;
+            case '4': hapusMenu(); break;
             case '7': berjalan = false; console.log('Program selesai.'); break;
             default: console.log('Pilihan tidak valid. Masukkan angka 1 sampai 7.');
         }
