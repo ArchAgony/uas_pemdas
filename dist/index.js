@@ -173,6 +173,17 @@ function bacaMenu() {
     if (menu)
         tampilkanDetail(menu);
 }
+// UPDATE: menampilkan nilai lama dan menyimpan perubahan setelah semua input valid.
+function ubahMenu() {
+    const menu = cariMenu();
+    if (!menu)
+        return;
+    tampilkanDetail(menu);
+    console.log('Tekan Enter pada kolom yang ingin dipertahankan.');
+    Object.assign(menu, isiDataMenu(menu.id, menu));
+    console.log('Data berhasil diperbarui.');
+    tampilkanDetail(menu);
+}
 // Mengulang menu utama; switch memiliki lebih dari tiga case, break, dan default.
 function main() {
     let berjalan = true;
@@ -186,6 +197,9 @@ function main() {
                 break;
             case '2':
                 bacaMenu();
+                break;
+            case '3':
+                ubahMenu();
                 break;
             case '7':
                 berjalan = false;
