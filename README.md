@@ -109,9 +109,9 @@ Susunan menu akan dikembangkan ketika fitur Read, Update, Delete, dan Search mul
 | Progress 1 | Setup repository, proposal, dan pembagian tugas | Sesuaikan dengan progres tim |
 | Progress 2 | Flowchart, struktur data, fungsi, materi dasar, dan kerangka menu | Fondasi program tersedia; dokumentasi perlu disesuaikan dengan hasil tim |
 | Progress 3 | Implementasi Create dan validasi input | Dikerjakan |
-| Progress 4 | Implementasi Read | Belum dikerjakan |
-| Progress 5 | Implementasi Update dan Delete | Belum dikerjakan |
-| Progress 6 | Implementasi Search dan integrasi materi | Belum dikerjakan |
+| Progress 4 | Implementasi Read | Dikerjakan |
+| Progress 5 | Implementasi Update dan Delete | Dikerjakan |
+| Progress 6 | Implementasi Search dan integrasi materi | Dikerjakan |
 | Progress 7 | Pengujian, finalisasi kode, laporan, dan dokumentasi | Belum dikerjakan |
 
 > Perbarui tabel status ini setiap kali ada fitur yang selesai dan sudah diuji. Jangan menandai fitur sebagai selesai sebelum implementasinya tersedia pada branch utama (`main`).
@@ -120,11 +120,11 @@ Susunan menu akan dikembangkan ketika fitur Read, Update, Delete, dan Search mul
 
 Isi tabel berikut sesuai identitas dan kontribusi masing-masing anggota. Tambahkan baris bila diperlukan.
 
-| Nama | NIM | Akun GitHub | Bagian yang Dikerjakan | Pull Request |
-|---|---|---|---|---|
-| Dava Ari A. | 263140707111064 | @ArchAgony | Search dan Kode Dasar | Tautan PR |
-| Ghilbran Ghazali | 263140707111063 | @ghilbran01-lgtm | Create dan Read | Tautan PR |
-| Mochammad Zandra N. | 263140707111070 | @zdra7983-creator | Update dan Delete | Tautan PR |
+| Nama | NIM | Akun GitHub | Bagian yang Dikerjakan |
+|---|---|---|---|
+| Dava Ari A. | 263140707111064 | @ArchAgony | Search dan Read | 
+| Ghilbran Ghazali | 263140707111063 | @ghilbran01-lgtm | Update dan Kode Dasar | 
+| Mochammad Zandra N. | 263140707111070 | @zdra7983-creator | Create dan Delete | 
 
 ## Alur Kolaborasi Git
 
