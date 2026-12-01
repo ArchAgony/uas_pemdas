@@ -177,6 +177,108 @@ function hapusMenu(): void {
     }
 }
 
+// SEARCH: menggabungkan kata kunci nama yang tidak peka kapital dengan filter kategori.
+function cariBerdasarkanKataKunci(): void {
+    if (daftarMenu.length === 0) {
+        console.log('Data menu kosong.');
+        return;
+    }
+    const kata: string = readlineSync.question('Kata kunci nama (Enter = semua): ').trim().toLowerCase();
+    console.log('Filter: 0. Semua | 1. Makanan | 2. Minuman | 3. Camilan');
+    const kategori: number = inputAngka('Pilih filter (0-3): ', 0, undefined, 3);
+    const hasil: Menu[] = daftarMenu.filter(menu =>
+        menu.nama.toLowerCase().includes(kata) &&
+        (kategori === 0 || menu.kategori === kategoriMenu[kategori - 1]));
+    console.log(`Jumlah hasil pencarian: ${hasil.length}`);
+    if (hasil.length === 0) console.log('Tidak ada menu yang sesuai.');
+    else tampilkanMenu(hasil);
+}
+
+// Mempertahankan aturan diskon UTS; jalur mahasiswa memakai nested if tiga tingkat.
+function hitungDiskon(kategori: number, subtotal: number, jumlah: number, member: boolean): number {
+    if (kategori === 1) {
+        if (subtotal > 50000) {
+            if (jumlah >= 3) {
+                return 20;
+            } else {
+                return 15;
+            }
+        } else {
+            return 5;
+        }
+    } else if (kategori === 2) {
+        return member ? 20 : 10;
+    } else {
+        if (subtotal > 100000 && jumlah >= 5) return 5;
+        return 0;
+    }
+}
+
+// Melakukan transaksi memakai data terbaru dari array, termasuk menu hasil Create/Update.
+function jalankanTransaksiUTS(): void {
+    tampilkanMenu(daftarMenu);
+    if (daftarMenu.length === 0) return;
+    console.log('Pembeli: 1. Mahasiswa | 2. Dosen | 3. Umum');
+    const kategori: number = inputAngka('Kategori pembeli (1-3): ', 1, undefined, 3);
+    const menu: Menu | undefined = cariMenu();
+    if (!menu) return;
+    if (menu.stok <= 0) {
+        console.log('Stok menu habis.');
+        return;
+    }
+    const jumlah: number = inputAngka('Jumlah porsi: ', 1);
+    if (jumlah > menu.stok) {
+        console.log(`Stok tidak cukup. Stok tersedia: ${menu.stok}.`);
+        return;
+    }
+    const subtotal: number = menu.harga * jumlah;
+    if (!Number.isSafeInteger(subtotal)) {
+        console.log('Nilai transaksi terlalu besar untuk dihitung secara akurat.');
+        return;
+    }
+    // Pertanyaan member hanya muncul bagi dosen; diskon dibulatkan ke rupiah terdekat.
+    const member: boolean = kategori === 2 && konfirmasi('Memiliki kartu member dosen? (Y/N): ');
+    const diskonPersen: number = hitungDiskon(kategori, subtotal, jumlah, member);
+    let nominalDiskon: number = subtotal;
+    nominalDiskon /= 100;
+    nominalDiskon *= diskonPersen;
+    nominalDiskon = Math.round(nominalDiskon);
+
+    // Memilih pembayaran dan biaya administrasi sesuai aturan pada kode awal.
+    console.log('Pembayaran: 1. Tunai | 2. QRIS | 3. Transfer Bank');
+    const metode: number = inputAngka('Metode pembayaran (1-3): ', 1, undefined, 3);
+    const namaMetode: string[] = ['Tunai', 'QRIS', 'Transfer Bank'];
+    const biayaAdmin: number = (metode - 1) * 1000;
+    let totalBayar: number = subtotal;
+    totalBayar -= nominalDiskon;
+    totalBayar += biayaAdmin;
+    if (!Number.isSafeInteger(totalBayar)) {
+        console.log('Total pembayaran terlalu besar untuk dihitung secara akurat.');
+        return;
+    }
+
+    // Menampilkan nota serta rata-rata pembayaran per porsi menggunakan operator /.
+    console.log(`\n========== NOTA KASIR KANTIN ==========
+Pesanan: ${menu.nama} x${jumlah}\nSubtotal: ${rupiah(subtotal)}
+Diskon (${diskonPersen}%): ${rupiah(nominalDiskon)}\nMetode: ${namaMetode[metode - 1]}
+Biaya admin: ${rupiah(biayaAdmin)}\nTOTAL BAYAR: ${rupiah(totalBayar)}
+Rata-rata per porsi (termasuk admin): ${rupiah(totalBayar / jumlah)}`);
+
+    // Pembayaran tunai yang kurang membatalkan transaksi tanpa mengurangi stok.
+    if (metode === 1) {
+        const uangBayar: number = inputAngka('Uang tunai: ', 0);
+        if (uangBayar < totalBayar) {
+            console.log('Pembayaran gagal: uang tunai kurang.');
+            return;
+        }
+        console.log(`Kembalian: ${rupiah(uangBayar - totalBayar)}`);
+    } else {
+        console.log(`Pembayaran ${namaMetode[metode - 1]} berhasil (simulasi).`);
+    }
+    menu.stok -= jumlah;
+    console.log(`Transaksi berhasil. Sisa stok: ${menu.stok}. Terima kasih.`);
+}
+
 // Mengulang menu utama; switch memiliki lebih dari tiga case, break, dan default.
 function main(): void {
     let berjalan: boolean = true;
@@ -189,6 +291,8 @@ function main(): void {
             case '2': bacaMenu(); break;
             case '3': ubahMenu(); break;
             case '4': hapusMenu(); break;
+            case '5': cariBerdasarkanKataKunci(); break;
+            case '6': jalankanTransaksiUTS(); break;
             case '7': berjalan = false; console.log('Program selesai.'); break;
             default: console.log('Pilihan tidak valid. Masukkan angka 1 sampai 7.');
         }
