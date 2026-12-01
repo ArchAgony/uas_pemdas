@@ -153,6 +153,30 @@ function bacaMenu(): void {
     if (menu) tampilkanDetail(menu);
 }
 
+// UPDATE: menampilkan nilai lama dan menyimpan perubahan setelah semua input valid.
+function ubahMenu(): void {
+    const menu: Menu | undefined = cariMenu();
+    if (!menu) return;
+    tampilkanDetail(menu);
+    console.log('Tekan Enter pada kolom yang ingin dipertahankan.');
+    Object.assign(menu, isiDataMenu(menu.id, menu));
+    console.log('Data berhasil diperbarui.');
+    tampilkanDetail(menu);
+}
+
+// DELETE: menampilkan target dan menghapusnya hanya setelah konfirmasi Y.
+function hapusMenu(): void {
+    const menu: Menu | undefined = cariMenu();
+    if (!menu) return;
+    tampilkanDetail(menu);
+    if (konfirmasi('Hapus menu ini? (Y/N): ')) {
+        daftarMenu.splice(daftarMenu.indexOf(menu), 1);
+        console.log('Data berhasil dihapus.');
+    } else {
+        console.log('Penghapusan dibatalkan.');
+    }
+}
+
 // Mengulang menu utama; switch memiliki lebih dari tiga case, break, dan default.
 function main(): void {
     let berjalan: boolean = true;
@@ -163,6 +187,8 @@ function main(): void {
         switch (pilihan) {
             case '1': tambahMenu(); break;
             case '2': bacaMenu(); break;
+            case '3': ubahMenu(); break;
+            case '4': hapusMenu(); break;
             case '7': berjalan = false; console.log('Program selesai.'); break;
             default: console.log('Pilihan tidak valid. Masukkan angka 1 sampai 7.');
         }
